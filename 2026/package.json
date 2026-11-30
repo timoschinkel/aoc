@@ -1,0 +1,15 @@
+{
+  "name": "aoc-2026",
+  "version": "1.0.0",
+  "description": "Advent of Code 2026",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}
