@@ -9,6 +9,9 @@ export class Stopwatch {
     }
 
     private static human_readable(duration: number) {
+        if (duration < 1.0) {
+            return `${Math.round(duration * 1000)}µs`
+        }
         return `${Math.round(duration * 1000) / 1000}ms`
     }
 
