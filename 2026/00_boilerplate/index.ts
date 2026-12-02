@@ -1,29 +1,31 @@
 import { readFileSync } from 'node:fs';
-import { Stopwatch } from '../stopwatch.ts';
+import { measure, human_readable } from '../stopwatch.ts';
 
-const input = readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' }).trim().split("\n").map(line => line.trim());
 const debug: boolean = !!(process.env.DEBUG || false);
 
-{
-    using sw = new Stopwatch('part one');
-    console.log('What are the total winnings?', part_one());
+if (import.meta.main) {
+    const input = parse(readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' }));
+
+    const one = measure(() => part_one(input));
+    console.log('What are the total winnings?', one.result);
+    console.info(`Duration of part one: ${human_readable(one.duration)}`);
+
+    const two = measure(() => part_two(input));
+    console.log('What are the new total winnings?', two.result);
+    console.info(`Duration of part two: ${human_readable(two.duration)}`);
 }
 
-{
-    using sw = new Stopwatch('part two');
-    console.log('What are the new total winnings?', part_two());
-}
-
-
-function part_one(): number {
+export function part_one(input: unknown): number {
     return 0;
 }
 
-function part_two(): number {
+export function part_two(input: unknown): number {
     return 0;
 }
 
-function parse(input: string[]): unknown {
+export function parse(raw: string): unknown {
+    const lines = raw.trim().split("\n").map(line => line.trim());
+
     return null;
 }
 

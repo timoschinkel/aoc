@@ -1,20 +1,25 @@
 import { readFileSync } from 'node:fs';
-import { Stopwatch } from '../stopwatch.ts';
+import { measure, human_readable } from '../stopwatch.ts';
 
-const input = readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' })
-  .trim()
-  .split("\n")
-  .map(line => line.trim());
 const debug: boolean = !!(process.env.DEBUG || false);
 
-{
-    using sw = new Stopwatch('part one');
-    console.log('Starting at a red waypoint, what distance would the program cause the robot to travel?', part_one(input[0] ?? ''));
+if (import.meta.main) {
+    const input = parse(readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' }));
+
+    const one = measure(() => part_one(input));
+    console.log('Starting at a red waypoint, what distance would the program cause the robot to travel?', one.result);
+    console.info(`Duration of part one: ${human_readable(one.duration)}`);
+
+    const two = measure(() => part_two(input));
+    console.log('What distance would the rearranged program cause the robot to travel?', two.result);
+    console.info(`Duration of part two: ${human_readable(two.duration)}`);
 }
 
-{
-    using sw = new Stopwatch('part two');
-    console.log('What distance would the rearranged program cause the robot to travel?', part_two(input[0] ?? ''));
+export function parse(raw: string): string {
+    return raw
+      .trim()
+      .split("\n")
+      .map(line => line.trim())[0] ?? '';
 }
 
 /**
@@ -24,7 +29,7 @@ const debug: boolean = !!(process.env.DEBUG || false);
  * We might be able to optimize this by keeping a register of start and end waypoints. That way we have to do way less
  * steps, but the problem is small enough that we can just "brute force" it.
  */
-function part_one(program: string): number {
+export function part_one(program: string): number {
     const pattern = ['r', 'o', 'y', 'g', 'b', 'v'];
 
     let steps = 0;
@@ -51,7 +56,7 @@ function part_one(program: string): number {
  * program without the need to order and look up the number of steps for each waypoint. But, again, the solution is
  * running below 1ms, so maybe we don't _need_ to optimize it :)
  */
-function part_two(program: string): number {
+export function part_two(program: string): number {
     const pattern = ['r', 'o', 'y', 'g', 'b', 'v'];
 
     const sorted = program.split('')

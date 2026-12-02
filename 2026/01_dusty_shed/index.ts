@@ -1,28 +1,33 @@
 import { readFileSync } from 'node:fs';
-import { Stopwatch } from '../stopwatch.ts';
+import { measure, human_readable } from '../stopwatch.ts';
 
-const input = readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' })
-  .trim()
-  .split("\n")
-  .map(line => line.trim())
-  .map(line => parseInt(line, 10));
 const debug: boolean = !!(process.env.DEBUG || false);
 
-{
-    using sw = new Stopwatch('part one');
-    console.log('What do you get if you multiply together the three IDs which appear most often?', part_one(input));
+if (import.meta.main) {
+    const input = parse(readFileSync(`${import.meta.dirname}/${process.argv[2] || 'example'}.txt`, { encoding:'utf8', flag:'r' }));
+
+    const one = measure(() => part_one(input));
+    console.log('What do you get if you multiply together the three IDs which appear most often?', one.result);
+    console.info(`Duration of part one: ${human_readable(one.duration)}`);
+
+    const two = measure(() => part_two(input));
+    console.log('What do you get if you multiply together the three IDs which appear least often?', two.result);
+    console.info(`Duration of part two: ${human_readable(two.duration)}`);
 }
 
-{
-    using sw = new Stopwatch('part two');
-    console.log('What do you get if you multiply together the three IDs which appear least often?', part_two(input));
+export function parse(raw: string): number[] {
+    return raw
+      .trim()
+      .split("\n")
+      .map(line => line.trim())
+      .map(line => parseInt(line, 10));
 }
 
 /**
  * Combine all the ids in a dictionary keyed by the id and number of occurrences as values. Sort - which in Javascript
  * only works on an array, hence the Object.entries() - and return the product of the three most common ids.
  */
-function part_one(ids: number[]): number {
+export function part_one(ids: number[]): number {
     const counter: Record<number, number> = {};
 
     for (const id of ids) {
@@ -39,7 +44,7 @@ function part_one(ids: number[]): number {
  * Same as part one, but because I don't want to reuse the remnants of part one it is a literal copy-paste of part one
  * with a reversed sort order.
  */
-function part_two(ids: number[]): number {
+export function part_two(ids: number[]): number {
     const counter: Record<number, number> = {};
 
     for (const id of ids) {

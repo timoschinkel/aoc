@@ -1,24 +1,18 @@
-export class Stopwatch {
-    private readonly id: string;
-    private readonly start: DOMHighResTimeStamp;
-    constructor(
-        id: string,
-    ) {
-        this.id = id;
-        this.start = performance.now();
-    }
+export function measure<T>(fn: () => T): { result: T; duration: number } {
+    const start = performance.now();
+    const result = fn();
+    return { result, duration: performance.now() - start };
+}
 
-    private static human_readable(duration: number) {
-        if (duration < 1.0) {
-            return `${Math.round(duration * 1000)}µs`
-        }
+export function human_readable(duration: number): string {
+    if (duration < 0.001) {
+        return `${Math.round(duration * 1000000)}ns`
+    }
+    if (duration < 1.0) {
+        return `${Math.round(duration * 1000)}µs`
+    }
+    if (duration < 1000.0) {
         return `${Math.round(duration * 1000) / 1000}ms`
     }
-
-    [Symbol.dispose] () {
-        const duration = performance.now() - this.start;
-        const human_readable = Stopwatch.human_readable(duration);
-
-        console.info(`Duration of ${this.id}: ${human_readable}`);
-    }
+    return `${Math.round(duration) / 1000}s`
 }
