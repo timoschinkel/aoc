@@ -37,7 +37,31 @@ export function part_one(input: Input): string {
 }
 
 export function part_two(input: Input): string {
-    return '';
+    // This gave me a flashback to 2022-17, but then I tried to find a pattern... and there was none to find.
+    // I needed some hints, which I found on Reddit. Of course :)
+    //
+    // https://www.reddit.com/r/adventofcode/s/4VFavbRgJA gives the insight into how the string is built. That prompted
+    // me to look for patterns in the way the string is built. And I did not find any...
+    //
+    // Eventually I was able to solve this based on the hints (and formulas) in this visualization:
+    // https://www.reddit.com/r/adventofcode/comments/1yfzghu/2026_day_8_word_pass/
+    // Supposedly this is related to Triangular Numbers: https://en.wikipedia.org/wiki/Triangular_number
+
+    const padding = 100000000000000;
+
+    let str = '';
+    for (let c = 0; c < input.length; c++) {
+
+        let i = input.start + padding - 1 + c;
+        while (i >= input.seed.length) {
+            const n = Math.floor((1 + Math.floor(Math.sqrt(8 * (i - input.seed.length) + 1))) / 2);
+            const k = i - input.seed.length - n * (n - 1) / 2;
+            i = 2 * n  - 2 - k;
+        }
+
+        str += input.seed[i];
+    }
+    return str;
 }
 
 export function parse(raw: string): Input {
