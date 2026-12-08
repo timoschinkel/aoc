@@ -24,6 +24,73 @@ if (import.meta.main) {
 }
 
 export function part_one({ wirings: input }: Input): number {
+    // An optimized solution that I was "forced" to come up with after a coworker showed a sub 1ms solution...
+    // A couple of optimizations:
+    // 1. when we perform BFS, we don't actually need to find all distances. Once we encounter a corner, then we know
+    //    the distance to the center. This is because the input is a square grid. That is a given for this puzzle, and
+    //    we can use that to our advantage. Once we known the distance to the center, we don't need to continue the BFS
+    //    for the other lights.
+    // 2. Mapping all lights with the same distance to the center gives a diagonal from the two adjacent corners. If we
+    //    perform a BFS from an adjacent corner we get a diagonal that crosses the first diagonal, exactly at the center
+    //    light.
+    // We can combine this; run a BFS from a corner, until we find the distance to the center. We grab the adjacent
+    // corner, and run BFS from that corner. But this time we also pass the distance to the center, AND the distances
+    // from the first BFS. Once we find a light that has the max distance AND is in the previous distances, then we
+    // have found the center light. And we can return early.
+
+    const bfs = (
+      input: Record<string, string[]>,
+      start: string,
+      previous?: Record<string, number>,
+      max_distance?: number
+    ): Record<string, number>  => {
+        const distances: Record<string, number> = {[start]: 0};
+        const queue = [start];
+
+        let max: undefined | number = undefined;
+
+        while (queue.length > 0) {
+            const current = queue.shift()!;
+            const distance = distances[current]!;
+
+            if (max === undefined && distance > 0 && input[current].length === 2) {
+                max = distance; // we have found a corner, thus we know the dimensions of the grid, and thus can we stop after this distance.
+            }
+
+            if (max !== undefined && distance >= max) {
+                return distances;
+            }
+
+            for (const target of input[current]) {
+                if (distances[target] === undefined || distances[target] > distance + 1) {
+                    distances[target] = distance + 1;
+
+                    if (max_distance !== undefined && previous !== undefined && distance + 1 === max_distance && previous[target] === distance + 1) {
+                        // Ladies & gentlemen, we got him!
+                        return {
+                            [target]: distance + 1
+                        };
+                    }
+
+                    queue.push(target);
+                }
+            }
+        }
+
+        return distances;
+    }
+
+    const corners = Object.keys(input).filter((source) => input[source]?.length === 2);
+    const distances = bfs(input, corners[0]);
+    const distance_to_center = distances[corners[1]] ?? distances[corners[2]] ?? distances[corners[3]];
+
+    // BFS from the adjacent corner
+    const adjacent_corner = corners.find((corner) => distances[corner] === distance_to_center)!;
+    const second = bfs(input, adjacent_corner, distances, distance_to_center);
+    return parseInt(Object.keys(second)[0]);
+}
+
+export function part_one_original({ wirings: input }: Input): number {
     // first ensure a complete mapping
     for (const source of Object.keys(input)) {
         for (const target of input[source]) {
@@ -157,6 +224,11 @@ function build_grid(input: Input, start: string, option: number = 0): {grid: Rec
         // console.log('current', current, input.wirings[current]);
         // break;
 
+        if (grid['1'] !== undefined && grid['2'] !== undefined && grid['3'] !== undefined && grid[input.target] !== undefined) {
+            // we have found the four relevant lights, we can exit early
+            break;
+        }
+
         if (debug) {
             process.exit(0);
         }
@@ -253,7 +325,7 @@ function solve_via_rotation(input: Input): Coordinate {
     // opposite corner. When we complete the outer rim, the last light only has on connection left. We use this
     // connection to build the next inner ring. While we do that we keep track of the locations of 1, 2 and 3.
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 1; attempt >= 0; attempt--) {
         const {grid, max} = build_grid_outside_in(input, corners[0], attempt);
 
         // console.log('1', grid['1']);
@@ -329,6 +401,18 @@ export function parse(raw: string, file?: string): Input {
         carry[source] = targets.split(',');
         return carry;
     }, {} as Record<string, string[]>);
+
+    // Make the mapping complete
+    for (const source of Object.keys(wirings)) {
+        for (const target of wirings[source]) {
+            if (!(target in wirings)) {
+                wirings[target] = [];
+            }
+            if (!wirings[target].includes(source)) {
+                wirings[target].push(source);
+            }
+        }
+    }
 
     return file === 'example'
         ? { wirings, one: { x: 11, y: 20 }, two: { x: 10, y: 22 }, three: { x: 12, y: 20 }, target: '7'}
